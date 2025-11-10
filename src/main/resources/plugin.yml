@@ -1,0 +1,42 @@
+name: WorldCreativePlugin
+version: '1.0-SNAPSHOT'
+main: org.jonojola.worldCreativePlugin.WorldCreativePlugin
+api-version: '1.21'
+commands:
+  worldcreate:
+    description: Create a new world
+    usage: /worldcreat <morldtype> <worldname>
+    permission: worldcreative.create
+  moveworld:
+    description: Move to a world
+    usage: /move <worldname> or /move <worldname> <player>
+    permission: worldcreative.move
+  showworlds:
+    description: Show all worlds
+    usage: /showworlds
+    permission: worldcreative.show
+  worldremove:
+    description: Remove a world
+    usage: /removeworld <worldname>
+    permission: worldcreative.remove
+  showyourworld:
+    description: Show the world you are in
+    usage: /showyourworld or /showyourworld <player>
+    permission: worldcreative.showyourworld
+
+permissions:
+  worldcreative.create:
+    description: Allows the player to create a new world
+    default: op
+  worldcreative.move:
+    description: Allows the player to move to a world
+    default: op
+  worldcreative.show:
+    description: Allows the player to show all worlds
+    default: op
+  worldcreative.remove:
+    description: Allows the player to remove a world
+    default: op
+  worldcreative.showyourworld:
+    description: Allows the player to show the world they are in
+    default: op
