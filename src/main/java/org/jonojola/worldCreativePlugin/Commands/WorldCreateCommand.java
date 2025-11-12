@@ -7,7 +7,11 @@ import org.bukkit.WorldType;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
+import org.jonojola.worldCreativePlugin.Files.WorldsConfig;
+
+import java.util.List;
 
 public class WorldCreateCommand implements CommandExecutor {
 
@@ -21,6 +25,17 @@ public class WorldCreateCommand implements CommandExecutor {
                 if (strings.length != 2){
                     p.sendMessage(ChatColor.RED + "Please enter a world name and a world type /createworl <type> <name>");
                     return true;
+                }
+
+                for (World world : p.getServer().getWorlds()){
+
+                    if (world.getName().equals(strings[1])){
+
+                        p.sendMessage(ChatColor.RED + "A world with that name already exists!");
+                        return true;
+
+                    }
+
                 }
 
                 WorldCreator creator = new WorldCreator(strings[1]);
@@ -47,9 +62,20 @@ public class WorldCreateCommand implements CommandExecutor {
                 creator.type(WorldType.NORMAL);
                 World newWorld = creator.createWorld();
 
-                p.sendMessage(ChatColor.GREEN + "World " + newWorld.getName() + " has been created!");
-                p.sendMessage(ChatColor.GREEN + "world name: " + newWorld.getName());
-                p.sendMessage(ChatColor.GREEN + "world type: " + newWorld.getEnvironment());
+                if (newWorld != null) {
+                    // 设置世界自动保存
+                    newWorld.setAutoSave(true);
+                    newWorld.save();
+
+                    // 将世界添加到配置文件
+                    saveWorldToConfig(strings[1]);
+
+                    p.sendMessage(ChatColor.GREEN + "World " + newWorld.getName() + " has been created!");
+                    p.sendMessage(ChatColor.GREEN + "world name: " + newWorld.getName());
+                    p.sendMessage(ChatColor.GREEN + "world type: " + newWorld.getEnvironment());
+                } else {
+                    p.sendMessage(ChatColor.RED + "Failed to create world!");
+                }
 
             }
 
@@ -58,4 +84,20 @@ public class WorldCreateCommand implements CommandExecutor {
         return true;
 
     }
+
+    private void saveWorldToConfig(String worldName) {
+
+        FileConfiguration config = WorldsConfig.get();
+
+        // 获取现有的世界列表
+        List<String> worlds = config.getStringList("worlds");
+
+        // 如果世界不在列表中，则添加
+        if (!worlds.contains(worldName)) {
+            worlds.add(worldName);
+            config.set("worlds", worlds);
+            WorldsConfig.save();
+        }
+    }
+
 }
